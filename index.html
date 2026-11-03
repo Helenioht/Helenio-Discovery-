@@ -1,0 +1,928 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovery do Helenio - Notícias Personalizadas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar for Horizon Category Bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth transitions */
+        .transition-all-custom {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Card Hover Scale */
+        .discover-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .discover-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Skeleton Pulse */
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 min-h-screen pb-20 md:pb-12 transition-colors duration-300">
+
+    <!-- APP HEADER -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Logo / Branding -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="resetToHome()">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-500 to-amber-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    <i class="fa-solid font-bold text-lg">H</i>
+                </div>
+                <span class="font-bold text-xl tracking-tight hidden sm:inline bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent dark:from-blue-400 dark:to-indigo-300">
+                    Discovery do Helenio
+                </span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Buscar assuntos, fontes ou notícias..." 
+                    class="w-full pl-10 pr-9 py-2 bg-gray-100 dark:bg-gray-800 text-sm rounded-full border-0 focus:ring-2 focus:ring-blue-500 outline-none text-gray-800 dark:text-gray-100 placeholder-gray-400 transition-all">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Saved Articles Toggle -->
+                <button id="savedTabBtn" onclick="toggleSavedView()" title="Matérias Salvas" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 relative transition">
+                    <i class="fa-regular fa-bookmark text-lg"></i>
+                    <span id="savedBadge" class="hidden absolute top-1 right-1 bg-blue-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                </button>
+
+                <!-- Interests Preferences Button -->
+                <button onclick="openInterestsModal()" title="Personalizar Interesses" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition">
+                    <i class="fa-solid fa-sliders text-lg"></i>
+                </button>
+
+                <!-- Dark/Light Theme Toggle -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" title="Alternar Tema" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-yellow-500 dark:text-gray-300 transition">
+                    <i class="fa-solid fa-sun text-lg dark:hidden"></i>
+                    <i class="fa-solid fa-moon text-lg hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- CATEGORIES SLIDER BAR -->
+        <div id="categoryContainer" class="max-w-4xl mx-auto px-4 py-2 border-t border-gray-100 dark:border-gray-800/60 overflow-x-auto no-scrollbar flex items-center gap-2">
+            <!-- Dynamic Category Chips loaded by JS -->
+        </div>
+    </header>
+
+    <!-- MAIN FEED CONTAINER -->
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4">
+        <!-- TOP WEATHER / DATE WIDGET (Google Discover Style Header) -->
+        <div id="discoverHeaderWidget" class="mb-4 p-4 rounded-2xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-transparent border border-blue-100 dark:border-gray-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-blue-500/10 rounded-xl text-blue-600 dark:text-blue-400">
+                    <i class="fa-solid fa-cloud-sun text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xs uppercase font-semibold text-gray-500 dark:text-gray-400 tracking-wider" id="currentDateStr">Terça-feira, 3 de Novembro</h2>
+                    <p class="text-sm font-bold text-gray-800 dark:text-gray-200" id="weatherInfo">24°C • Ensolarado em São Paulo</p>
+                </div>
+            </div>
+            <button onclick="refreshFeed(true)" class="text-xs text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-rotate-right" id="refreshIcon"></i> Atualizar
+            </button>
+        </div>
+
+        <!-- ACTIVE FILTER STATUS INDICATOR -->
+        <div id="activeFilterBanner" class="hidden mb-4 flex items-center justify-between bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-4 py-2.5 rounded-xl border border-blue-200 dark:border-blue-900 text-sm">
+            <span id="activeFilterText">Exibindo: <strong>Tecnologia</strong></span>
+            <button onclick="resetCategoryFilter()" class="text-xs underline hover:text-blue-900 dark:hover:text-blue-100 font-semibold">Limpar Filtro</button>
+        </div>
+
+        <!-- NEWS CARDS FEED CONTAINER -->
+        <div id="newsFeed" class="space-y-4">
+            <!-- News Cards will be rendered here dynamically -->
+        </div>
+
+        <!-- SKELETON LOADING STATE -->
+        <div id="skeletonFeed" class="hidden space-y-4">
+            <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 space-y-3">
+                <div class="h-48 bg-gray-200 dark:bg-gray-800 rounded-xl animate-pulse-slow"></div>
+                <div class="h-4 bg-gray-200 dark:bg-gray-800 rounded w-1/4 animate-pulse-slow"></div>
+                <div class="h-6 bg-gray-200 dark:bg-gray-800 rounded w-3/4 animate-pulse-slow"></div>
+                <div class="h-4 bg-gray-200 dark:bg-gray-800 rounded w-full animate-pulse-slow"></div>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="hidden text-center py-16 px-4">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-gray-400 text-2xl">
+                <i class="fa-solid fa-newspaper"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-1">Nenhuma notícia encontrada</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto mb-4">Tente buscar por outros termos ou ajuste suas preferências de tópicos de interesse.</p>
+            <button onclick="resetToHome()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-sm font-medium transition">
+                Voltar ao Inicio
+            </button>
+        </div>
+
+        <!-- LOAD MORE BUTTON -->
+        <div class="mt-8 text-center" id="loadMoreContainer">
+            <button id="loadMoreBtn" onclick="loadMoreArticles()" class="px-6 py-2.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold text-sm rounded-full shadow-sm transition-all flex items-center gap-2 mx-auto">
+                <span>Carregar Mais Notícias</span>
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- MODAL 1: READING / ARTICLE DETAILS MODAL -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-2xl max-h-[92vh] sm:max-h-[85vh] rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col transform transition-all">
+            <!-- Modal Header / Controls -->
+            <div class="sticky top-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400" id="modalSourceInfo">
+                    <!-- Source Logo + Name -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="modalSaveBtn" onclick="toggleSaveCurrentArticle()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition" title="Salvar">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </button>
+                    <button onclick="shareArticle()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition" title="Compartilhar">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                    <button onclick="closeArticleModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition" title="Fechar">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="overflow-y-auto p-4 sm:p-6 space-y-4 text-gray-800 dark:text-gray-200">
+                <span id="modalCategory" class="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider rounded-md bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                    Categoria
+                </span>
+                <h1 id="modalTitle" class="text-xl sm:text-2xl font-bold leading-tight">Título da Notícia Principal</h1>
+                <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 py-1 border-b border-gray-100 dark:border-gray-800">
+                    <span id="modalAuthor"><i class="fa-regular fa-user"></i> Por Redação</span>
+                    <span>•</span>
+                    <span id="modalTime"><i class="fa-regular fa-clock"></i> Há 2 horas</span>
+                    <span>•</span>
+                    <span id="modalReadTime"><i class="fa-regular fa-eye"></i> 3 min de leitura</span>
+                </div>
+
+                <!-- Featured Image -->
+                <div class="rounded-xl overflow-hidden max-h-80 bg-gray-100 dark:bg-gray-800 my-4">
+                    <img id="modalImage" src="" alt="" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Article Body Paragraphs -->
+                <div id="modalBody" class="space-y-4 text-base leading-relaxed text-gray-700 dark:text-gray-300">
+                    <!-- Text blocks inserted via JS -->
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 flex items-center justify-between">
+                <button id="modalLikeBtn" onclick="toggleLikeCurrentArticle()" class="flex items-center gap-2 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition">
+                    <i class="fa-regular fa-heart text-lg" id="modalLikeIcon"></i>
+                    <span id="modalLikeCount">0 Gostaram</span>
+                </button>
+                <a id="modalOriginalLink" href="#" target="_blank" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                    Ver matéria original completa <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: USER INTERESTS / TOPICS PREFERENCES MODAL -->
+    <div id="interestsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Seus Tópicos de Interesse</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Selecione os temas para personalizar seu feed</p>
+                </div>
+                <button onclick="closeInterestsModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- List of Toggles -->
+            <div id="interestsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Interest items rendered dynamically -->
+            </div>
+
+            <div class="pt-2 flex justify-end gap-2">
+                <button onclick="saveInterestsPreferences()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md transition">
+                    Salvar Preferências
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium pointer-events-none">
+        <i class="fa-solid fa-circle-check text-blue-400 dark:text-blue-600" id="toastIcon"></i>
+        <span id="toastMessage">Ação realizada com sucesso</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* ==========================================
+           1. MOCK DATASETS & APP STATE
+           ========================================== */
+        const ALL_CATEGORIES = [
+            { id: 'all', name: 'Em Alta', icon: 'fa-fire' },
+            { id: 'tech', name: 'Tecnologia', icon: 'fa-microchip' },
+            { id: 'mechanics', name: 'Mecânica & DIY', icon: 'fa-wrench' },
+            { id: 'engines', name: 'Motores & Carros', icon: 'fa-car' },
+            { id: 'garden', name: 'Horta & Natureza', icon: 'fa-seedling' },
+            { id: 'science', name: 'Ciência', icon: 'fa-atom' },
+            { id: 'global', name: 'Notícias Globais', icon: 'fa-globe' }
+        ];
+
+        const SAMPLE_NEWS = [
+            {
+                id: 'n1',
+                category: 'mechanics',
+                categoryLabel: 'Mecânica & DIY',
+                title: 'Como Montar uma Oficina de Garagem Completa com Ferramentas Essenciais',
+                summary: 'Guia prático para escolher as melhores ferramentas manuais e elétricas, otimizar o espaço da sua bancada e realizar manutenções com segurança.',
+                content: [
+                    'Organizar uma oficina própria em casa é o sonho de muitos entusiastas da mecânica e do "faça você mesmo" (DIY). O segredo para um bom espaço não é o tamanho, mas a disposição eficiente das ferramentas e a iluminação adequada.',
+                    'Comece investindo em um jogo de chaves combinadas de boa qualidade, um torquímetro confiável e uma bancada com morsa reforçada. Manter tudo etiquetado e organizado economiza tempo e evita perda de componentes pequenos.',
+                    'Além disso, nunca negligencie os equipamentos de proteção individual (EPIs): óculos de proteção, luvas nitrílicas e protetores auriculares são itens indispensáveis no dia a dia.'
+                ],
+                publisher: 'Oficina & Garagem',
+                publisherLogo: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 15 min',
+                likes: 412,
+                readTime: '4 min'
+            },
+            {
+                id: 'n2',
+                category: 'engines',
+                categoryLabel: 'Motores & Carros',
+                title: 'Novas Tecnologias em Motores Turbo Prometem Maior Eficiência Sem Perda de Potência',
+                summary: 'Avanços em injeção direta de alta pressão e turbos de geometria variável trazem ganhos expressivos de torque e menor consumo de combustível.',
+                content: [
+                    'A engenharia automotiva continua evoluindo os motores a combustão interna a níveis surpreendentes de eficiência. Os novos turbocompressores com atuadores eletrônicos eliminam o famoso "turbo lag".',
+                    'Combinados com óleos lubrificantes sintéticos de baixíssima viscosidade e ligas metálicas mais leves nos pistões, esses motores alcançam rendimento térmico superior a 40%.',
+                    'Mecânicos e especialistas destacam a importância da manutenção preventiva rígida, especialmente a troca no prazo correto do óleo e dos filtros.'
+                ],
+                publisher: 'Auto Performance',
+                publisherLogo: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 40 min',
+                likes: 620,
+                readTime: '3 min'
+            },
+            {
+                id: 'n3',
+                category: 'garden',
+                categoryLabel: 'Horta & Natureza',
+                title: 'Técnicas de Compostagem Caseira e Cultivo Orgânico para Hortas em Pequenos Espaços',
+                summary: 'Descubra como transformar restos orgânicos da cozinha em adubo rico em nutrientes para colher hortaliças frescas no quintal ou varanda.',
+                content: [
+                    'Cultivar o próprio alimento orgânico em casa traz benefícios para a saúde e proporciona momentos de relaxamento. Mesmo quem mora em apartamento pode ter uma horta próspera usando vasos verticais.',
+                    'A compostagem com minhocas (vermicompostagem) é uma solução limpa e inodora para gerar húmus concentrado. Temperos como manjericão, alecrim, hortelã e pimentas respondem muito bem a esse substrato natural.',
+                    'A dica principal para iniciantes é atentar para a drenagem dos vasos e a incidência diária de luz solar direta (mínimo de 4 a 6 horas por dia).'
+                ],
+                publisher: 'Vida Verde & Horta',
+                publisherLogo: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 1 hora',
+                likes: 385,
+                readTime: '3 min'
+            },
+            {
+                id: 'n4',
+                category: 'tech',
+                categoryLabel: 'Tecnologia',
+                title: 'Inteligência Artificial Integrada à Automação Residencial e Dispositivos IoT',
+                summary: 'Novos assistentes domésticos inteligentes aprendem rotinas familiares para otimizar energia elétrica, climatização e segurança.',
+                content: [
+                    'A automação residencial deu um salto importante com a integração de aprendizado de máquina em tempo real. Agora, os sistemas não dependem apenas de agendamentos manuais.',
+                    'Lâmpadas, termostatos e fechaduras ajustam-se automaticamente identificando a presença dos moradores e aprendendo os horários habituais de cada um.',
+                    'O resultado é uma economia de até 25% na conta de luz e um nível de comodidade sem precedentes para o lar.'
+                ],
+                publisher: 'TechPulse',
+                publisherLogo: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1558002038-1055907df827?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 2 horas',
+                likes: 540,
+                readTime: '3 min'
+            },
+            {
+                id: 'n5',
+                category: 'science',
+                categoryLabel: 'Ciência',
+                title: 'Telescópios Espaciais Revelam Estruturas Inéditas no Centro da Via Láctea',
+                summary: 'Imagens em infravermelho de alta definição mostram filamentos magnéticos e nuvens de poeira estelar ao redor do buraco negro supermassivo.',
+                content: [
+                    'Observações astronômicas divulgadas esta semana trazem detalhes impressionantes do centro da nossa galáxia, a mais de 26 mil anos-luz da Terra.',
+                    'Os novos dados ajudam a entender como estrelas massivas se formam em ambientes de gravidade extrema e ventos estelares intensos.',
+                    'A equipe científica internacional continuará o mapeamento durante os próximos meses para catalogar novos corpos celestes.'
+                ],
+                publisher: 'AstroNotícias',
+                publisherLogo: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 3 horas',
+                likes: 890,
+                readTime: '4 min'
+            },
+            {
+                id: 'n6',
+                category: 'global',
+                categoryLabel: 'Notícias Globais',
+                title: 'Acordo Internacional Impulsiona Transição para Matrizes Energéticas Limpas',
+                summary: 'Mais de 40 países assinam compromisso para expansão de parques eólicos, solares e hidrogênio verde na próxima década.',
+                content: [
+                    'Representantes globais fecharam um pacto histórico focado na descarbonização industrial e incentivo ao investimento em infraestrutura renovável.',
+                    'O projeto prevê subsídios para modernização de redes elétricas e incentivos fiscais para inovação tecnológica limpa.',
+                    'Economistas avaliam que a medida gerará milhões de empregos diretos em setores de engenharia, construção e sustentabilidade.'
+                ],
+                publisher: 'Mundo Hoje',
+                publisherLogo: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=100&auto=format&fit=crop&q=80',
+                image: 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=800&auto=format&fit=crop&q=80',
+                timeAgo: 'Há 5 horas',
+                likes: 310,
+                readTime: '3 min'
+            }
+        ];
+
+        // State Management variables
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let currentViewingArticleId = null;
+        let isSavedOnlyView = false;
+
+        // User Saved Data State
+        let savedArticles = JSON.parse(localStorage.getItem('discover_saved_articles')) || [];
+        let likedArticles = JSON.parse(localStorage.getItem('discover_liked_articles')) || [];
+        let userInterests = JSON.parse(localStorage.getItem('discover_user_interests')) || {
+            tech: true,
+            mechanics: true,
+            engines: true,
+            garden: true,
+            science: true,
+            global: true
+        };
+
+        /* ==========================================
+           2. INITIALIZATION
+           ========================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initDateWidget();
+            renderCategoriesBar();
+            renderFeed();
+            updateSavedBadge();
+            setupSearchInput();
+        });
+
+        /* ==========================================
+           3. THEME TOGGLE (DARK/LIGHT)
+           ========================================== */
+        function initTheme() {
+            const savedTheme = localStorage.getItem('discover_theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark'); // Default dark
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('discover_theme', isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Modo Escuro ativado' : 'Modo Claro ativado');
+        }
+
+        /* ==========================================
+           4. DATE & WEATHER WIDGET
+           ========================================== */
+        function initDateWidget() {
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            const todayStr = new Date().toLocaleDateString('pt-BR', options);
+            // Capitalize first letter
+            const capitalizedStr = todayStr.charAt(0).toUpperCase() + todayStr.slice(1);
+            document.getElementById('currentDateStr').innerText = capitalizedStr;
+        }
+
+        /* ==========================================
+           5. RENDER CATEGORIES SLIDER
+           ========================================== */
+        function renderCategoriesBar() {
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = ALL_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id && !isSavedOnlyView;
+                const activeClasses = isActive 
+                    ? 'bg-blue-600 text-white shadow-md font-semibold' 
+                    : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700';
+
+                return `
+                    <button onclick="selectCategory('${cat.id}')" 
+                        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-all-custom flex items-center gap-1.5 ${activeClasses}">
+                        <i class="fa-solid ${cat.icon} text-xs"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            isSavedOnlyView = false;
+            activeCategory = catId;
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            
+            updateSavedBtnStyle();
+            renderCategoriesBar();
+            updateFilterBanner();
+            renderFeed();
+        }
+
+        function resetCategoryFilter() {
+            selectCategory('all');
+        }
+
+        function updateFilterBanner() {
+            const banner = document.getElementById('activeFilterBanner');
+            const text = document.getElementById('activeFilterText');
+
+            if (isSavedOnlyView) {
+                banner.classList.remove('hidden');
+                text.innerHTML = 'Exibindo: <strong>Minhas Matérias Salvas</strong>';
+                return;
+            }
+
+            if (activeCategory !== 'all') {
+                const catObj = ALL_CATEGORIES.find(c => c.id === activeCategory);
+                banner.classList.remove('hidden');
+                text.innerHTML = `Exibindo categoria: <strong>${catObj ? catObj.name : activeCategory}</strong>`;
+            } else if (searchQuery) {
+                banner.classList.remove('hidden');
+                text.innerHTML = `Busca por: <strong>"${searchQuery}"</strong>`;
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        /* ==========================================
+           6. FEED RENDERING & FILTERING LOGIC
+           ========================================== */
+        function getFilteredArticles() {
+            let list = [...SAMPLE_NEWS];
+
+            // If in Saved View
+            if (isSavedOnlyView) {
+                return list.filter(item => savedArticles.includes(item.id));
+            }
+
+            // Filter by Enabled Interests
+            list = list.filter(item => userInterests[item.category] !== false);
+
+            // Filter by Selected Category
+            if (activeCategory !== 'all') {
+                list = list.filter(item => item.category === activeCategory);
+            }
+
+            // Filter by Search Query
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLowerCase();
+                list = list.filter(item => 
+                    item.title.toLowerCase().includes(q) || 
+                    item.summary.toLowerCase().includes(q) || 
+                    item.publisher.toLowerCase().includes(q) ||
+                    item.categoryLabel.toLowerCase().includes(q)
+                );
+            }
+
+            return list;
+        }
+
+        function renderFeed() {
+            const feedContainer = document.getElementById('newsFeed');
+            const emptyState = document.getElementById('emptyState');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            
+            const articles = getFilteredArticles();
+
+            if (articles.length === 0) {
+                feedContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                loadMoreContainer.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            loadMoreContainer.classList.remove('hidden');
+
+            feedContainer.innerHTML = articles.map(article => {
+                const isSaved = savedArticles.includes(article.id);
+                const isLiked = likedArticles.includes(article.id);
+
+                return `
+                    <article class="discover-card bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200/80 dark:border-gray-800 shadow-sm hover:shadow-md cursor-pointer transition-all duration-200 flex flex-col"
+                        onclick="openArticleModal('${article.id}')">
+                        
+                        <!-- Card Image -->
+                        <div class="relative w-full h-48 sm:h-56 bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                            <img src="${article.image}" alt="${article.title}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                            <span class="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                                ${article.categoryLabel}
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 leading-snug hover:text-blue-600 dark:hover:text-blue-400 transition">
+                                    ${article.title}
+                                </h2>
+                                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed">
+                                    ${article.summary}
+                                </p>
+                            </div>
+
+                            <!-- Footer Publisher & Action Bar -->
+                            <div class="pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-between" onclick="event.stopPropagation()">
+                                <div class="flex items-center gap-2">
+                                    <img src="${article.publisherLogo}" alt="${article.publisher}" class="w-5 h-5 rounded-full object-cover">
+                                    <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">${article.publisher}</span>
+                                    <span class="text-gray-400 text-[10px]">•</span>
+                                    <span class="text-xs text-gray-400">${article.timeAgo}</span>
+                                </div>
+
+                                <div class="flex items-center gap-1">
+                                    <!-- Like Button -->
+                                    <button onclick="toggleLikeArticle('${article.id}')" title="Curtir" class="p-2 text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition">
+                                        <i class="${isLiked ? 'fa-solid text-red-500' : 'fa-regular'} fa-heart"></i>
+                                    </button>
+
+                                    <!-- Save Bookmark Button -->
+                                    <button onclick="toggleSaveArticle('${article.id}')" title="Salvar" class="p-2 text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 transition">
+                                        <i class="${isSaved ? 'fa-solid text-blue-600 dark:text-blue-400' : 'fa-regular'} fa-bookmark"></i>
+                                    </button>
+
+                                    <!-- Share Button -->
+                                    <button onclick="shareArticle('${article.title}')" title="Compartilhar" class="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition">
+                                        <i class="fa-solid fa-share-nodes text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================
+           7. REFRESH & LOAD MORE SIMULATION
+           ========================================== */
+        function refreshFeed(showAnimation = false) {
+            const icon = document.getElementById('refreshIcon');
+            const skeleton = document.getElementById('skeletonFeed');
+            const feed = document.getElementById('newsFeed');
+
+            if (showAnimation) {
+                icon.classList.add('animate-spin');
+                skeleton.classList.remove('hidden');
+                feed.classList.add('hidden');
+
+                setTimeout(() => {
+                    icon.classList.remove('animate-spin');
+                    skeleton.classList.add('hidden');
+                    feed.classList.remove('hidden');
+                    renderFeed();
+                    showToast('Feed de notícias atualizado');
+                }, 700);
+            } else {
+                renderFeed();
+            }
+        }
+
+        function loadMoreArticles() {
+            const btn = document.getElementById('loadMoreBtn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Carregando...`;
+            
+            setTimeout(() => {
+                // Duplicate / Append mock articles to simulate infinite scrolling
+                const cloneArticles = SAMPLE_NEWS.map(art => ({
+                    ...art,
+                    id: art.id + '_more_' + Math.random().toString(36).substr(2, 4),
+                    timeAgo: 'Há algumas horas'
+                }));
+                SAMPLE_NEWS.push(...cloneArticles);
+                renderFeed();
+                btn.innerHTML = `<span>Carregar Mais Notícias</span><i class="fa-solid fa-chevron-down text-xs"></i>`;
+                showToast('Novas matérias carregadas!');
+            }, 800);
+        }
+
+        /* ==========================================
+           8. SEARCH LOGIC
+           ========================================== */
+        function setupSearchInput() {
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                if (searchQuery.length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                updateFilterBanner();
+                renderFeed();
+            });
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            updateFilterBanner();
+            renderFeed();
+        }
+
+        function resetToHome() {
+            isSavedOnlyView = false;
+            activeCategory = 'all';
+            clearSearch();
+            updateSavedBtnStyle();
+            renderCategoriesBar();
+            renderFeed();
+        }
+
+        /* ==========================================
+           9. SAVED ARTICLES (BOOKMARKS) & LIKES
+           ========================================== */
+        function toggleSaveArticle(id) {
+            const index = savedArticles.indexOf(id);
+            if (index > -1) {
+                savedArticles.splice(index, 1);
+                showToast('Removido dos Salvos');
+            } else {
+                savedArticles.push(id);
+                showToast('Artigo salvo para leitura posterior');
+            }
+            localStorage.setItem('discover_saved_articles', JSON.stringify(savedArticles));
+            updateSavedBadge();
+            renderFeed();
+
+            // If modal is open, update modal button too
+            if (currentViewingArticleId === id) {
+                updateModalSaveBtnState(savedArticles.includes(id));
+            }
+        }
+
+        function toggleLikeArticle(id) {
+            const index = likedArticles.indexOf(id);
+            if (index > -1) {
+                likedArticles.splice(index, 1);
+            } else {
+                likedArticles.push(id);
+                showToast('Você curtiu esta matéria!');
+            }
+            localStorage.setItem('discover_liked_articles', JSON.stringify(likedArticles));
+            renderFeed();
+
+            if (currentViewingArticleId === id) {
+                updateModalLikeBtnState(likedArticles.includes(id));
+            }
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('savedBadge');
+            if (savedArticles.length > 0) {
+                badge.classList.remove('hidden');
+                badge.innerText = savedArticles.length;
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function toggleSavedView() {
+            isSavedOnlyView = !isSavedOnlyView;
+            activeCategory = 'all';
+            updateSavedBtnStyle();
+            renderCategoriesBar();
+            updateFilterBanner();
+            renderFeed();
+        }
+
+        function updateSavedBtnStyle() {
+            const btn = document.getElementById('savedTabBtn');
+            if (isSavedOnlyView) {
+                btn.classList.add('bg-blue-100', 'dark:bg-blue-900/50', 'text-blue-600', 'dark:text-blue-400');
+            } else {
+                btn.classList.remove('bg-blue-100', 'dark:bg-blue-900/50', 'text-blue-600', 'dark:text-blue-400');
+            }
+        }
+
+        /* ==========================================
+           10. READING MODAL LOGIC
+           ========================================== */
+        function openArticleModal(id) {
+            const article = SAMPLE_NEWS.find(a => a.id === id);
+            if (!article) return;
+
+            currentViewingArticleId = id;
+
+            // Populate Content
+            document.getElementById('modalSourceInfo').innerHTML = `
+                <img src="${article.publisherLogo}" class="w-5 h-5 rounded-full">
+                <span class="font-bold text-gray-800 dark:text-gray-200">${article.publisher}</span>
+            `;
+            document.getElementById('modalCategory').innerText = article.categoryLabel;
+            document.getElementById('modalTitle').innerText = article.title;
+            document.getElementById('modalTime').innerHTML = `<i class="fa-regular fa-clock"></i> ${article.timeAgo}`;
+            document.getElementById('modalReadTime').innerHTML = `<i class="fa-regular fa-eye"></i> ${article.readTime}`;
+            document.getElementById('modalImage').src = article.image;
+            
+            // Paragraphs
+            const bodyContainer = document.getElementById('modalBody');
+            bodyContainer.innerHTML = article.content.map(p => `<p>${p}</p>`).join('');
+
+            // Like Count
+            const isLiked = likedArticles.includes(id);
+            const totalLikes = article.likes + (isLiked ? 1 : 0);
+            document.getElementById('modalLikeCount').innerText = `${totalLikes} Gostaram`;
+            updateModalLikeBtnState(isLiked);
+
+            // Save State
+            updateModalSaveBtnState(savedArticles.includes(id));
+
+            // Show Modal
+            document.getElementById('articleModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // prevent background scrolling
+        }
+
+        function closeArticleModal() {
+            document.getElementById('articleModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentViewingArticleId = null;
+        }
+
+        function updateModalSaveBtnState(isSaved) {
+            const btn = document.getElementById('modalSaveBtn');
+            btn.innerHTML = `<i class="${isSaved ? 'fa-solid text-blue-600 dark:text-blue-400' : 'fa-regular'} fa-bookmark"></i>`;
+        }
+
+        function updateModalLikeBtnState(isLiked) {
+            const icon = document.getElementById('modalLikeIcon');
+            if (isLiked) {
+                icon.className = 'fa-solid fa-heart text-lg text-red-500';
+            } else {
+                icon.className = 'fa-regular fa-heart text-lg';
+            }
+        }
+
+        function toggleSaveCurrentArticle() {
+            if (currentViewingArticleId) {
+                toggleSaveArticle(currentViewingArticleId);
+            }
+        }
+
+        function toggleLikeCurrentArticle() {
+            if (currentViewingArticleId) {
+                toggleLikeArticle(currentViewingArticleId);
+            }
+        }
+
+        /* ==========================================
+           11. INTEREST PREFERENCES MODAL LOGIC
+           ========================================== */
+        function openInterestsModal() {
+            const listContainer = document.getElementById('interestsList');
+            const categoriesToManage = ALL_CATEGORIES.filter(c => c.id !== 'all');
+
+            listContainer.innerHTML = categoriesToManage.map(cat => {
+                const isChecked = userInterests[cat.id] !== false;
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid ${cat.icon} text-blue-500 text-sm"></i>
+                            <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">${cat.name}</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="interest_${cat.id}" ${isChecked ? 'checked' : ''} class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('interestsModal').classList.remove('hidden');
+        }
+
+        function closeInterestsModal() {
+            document.getElementById('interestsModal').classList.add('hidden');
+        }
+
+        function saveInterestsPreferences() {
+            const categoriesToManage = ALL_CATEGORIES.filter(c => c.id !== 'all');
+            categoriesToManage.forEach(cat => {
+                const checkbox = document.getElementById(`interest_${cat.id}`);
+                if (checkbox) {
+                    userInterests[cat.id] = checkbox.checked;
+                }
+            });
+
+            localStorage.setItem('discover_user_interests', JSON.stringify(userInterests));
+            closeInterestsModal();
+            renderFeed();
+            showToast('Preferências de feed salvas!');
+        }
+
+        /* ==========================================
+           12. UTILS (SHARE & TOAST)
+           ========================================== */
+        function shareArticle(title = 'Matéria Discover') {
+            const shareData = {
+                title: title,
+                text: 'Confira esta matéria incrível no Discover Feed!',
+                url: window.location.href
+            };
+
+            if (navigator.share) {
+                navigator.share(shareData).catch(() => {});
+            } else {
+                // Fallback copy clipboard
+                const dummy = document.createElement('input');
+                document.body.appendChild(dummy);
+                dummy.value = window.location.href;
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                showToast('Link da notícia copiado!');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toastMessage');
+            msgSpan.innerText = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+```
