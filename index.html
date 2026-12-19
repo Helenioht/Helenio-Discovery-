@@ -260,6 +260,19 @@ button { cursor: pointer; }
   .heroRight { text-align: left; width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .refresh { margin-top: 0; }
 }
+
+/* Melhorias: imagens reais, fonte ajustável, lidas, clima */
+.card{padding:0;overflow:hidden}
+.cardbody{padding:16px;display:flex;flex-direction:column;flex:1}
+.cardimg{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
+.featureart{padding:0;overflow:hidden}
+.featureart img{width:100%;height:100%;min-height:220px;object-fit:cover;display:block}
+.card h3{font-size:calc(15.5px * var(--fs,1))}
+.summary{font-size:calc(13px * var(--fs,1))}
+.card.read-card{opacity:.55}
+.readtag{background:var(--chip);padding:3px 8px;border-radius:999px;font-weight:700}
+.weather{margin-top:10px;font-size:13px;color:#fff;font-weight:700}
+@media(max-width:700px){.featureart img{min-height:150px}.cardimg{height:170px}}
 </style>
 </head>
 <body>
@@ -276,6 +289,8 @@ button { cursor: pointer; }
         <button class="iconbtn" id="savedBtn" title="Notícias salvas" aria-label="Notícias salvas">
           <span>🔖</span><span class="badge-count hidden" id="savedCount">0</span>
         </button>
+        <button class="iconbtn" id="fontMinus" title="Diminuir letra" aria-label="Diminuir letra">A−</button>
+        <button class="iconbtn" id="fontPlus" title="Aumentar letra" aria-label="Aumentar letra">A+</button>
         <button class="iconbtn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">☀️</button>
       </div>
     </div>
@@ -300,6 +315,7 @@ button { cursor: pointer; }
     </div>
     <div class="heroRight">
       <div class="date" id="today"></div>
+      <div class="weather" id="weather">🌤️ Divinópolis…</div>
       <button class="refresh" id="refreshBtn">↻ Atualizar</button>
     </div>
   </section>
@@ -404,6 +420,25 @@ try {
 } catch {}
 
 const $ = id => document.getElementById(id);
+let readSet = new Set();
+try { readSet = new Set(JSON.parse(localStorage.getItem('dh_read') || '[]')); } catch {}
+let fontScale = parseFloat(localStorage.getItem('dh_font') || '1') || 1;
+function applyFont(){ document.documentElement.style.setProperty('--fs', fontScale); localStorage.setItem('dh_font', fontScale); }
+applyFont();
+$('fontMinus').onclick = () => { fontScale = Math.max(.85, +(fontScale - .1).toFixed(2)); applyFont(); };
+$('fontPlus').onclick = () => { fontScale = Math.min(1.45, +(fontScale + .1).toFixed(2)); applyFont(); };
+function markRead(link){ readSet.add(link); localStorage.setItem('dh_read', JSON.stringify([...readSet].slice(-300))); }
+async function loadWeather(){
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-20.14&longitude=-44.88&current=temperature_2m,weather_code&timezone=America%2FSao_Paulo');
+    const j = await r.json();
+    const t = Math.round(j.current.temperature_2m);
+    const code = j.current.weather_code;
+    const icon = code === 0 ? '☀️' : code <= 3 ? '🌤️' : code >= 95 ? '⛈️' : code >= 51 ? '🌧️' : '☁️';
+    $('weather').textContent = `${icon} Divinópolis · ${t}°C`;
+  }catch{ $('weather').textContent = '🌤️ Divinópolis'; }
+}
+loadWeather();
 
 function toast(msg) {
   const el = $('toast');
@@ -519,6 +554,7 @@ function toggleSave(link) {
         source: found.source,
         description: found.description,
         category: found.category,
+        image: found.image || '',
         pubDate: found.published instanceof Date && !isNaN(found.published) ? found.published.toISOString() : ''
       });
       toast('Notícia salva para ler depois');
@@ -560,6 +596,7 @@ async function fetchViaRss2Json(rssUrl, fallbackCat) {
       source: source.replace(/^www\./, ''),
       description: desc === title ? '' : desc,
       published: new Date(x.pubDate),
+      image: x.thumbnail || (x.enclosure && x.enclosure.link) || '',
       category: categoryFor({ title, description: desc, source }, fallbackCat)
     };
   });
@@ -587,6 +624,7 @@ async function fetchViaAllOrigins(rssUrl, fallbackCat) {
       source,
       description: desc === title ? '' : desc,
       published: new Date(pubDate),
+      image: el.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url') || el.getElementsByTagName('media:content')[0]?.getAttribute('url') || (desc.match(/<img[^>]+src=["']([^"']+)/i)?.[1] || ''),
       category: categoryFor({ title, description: desc, source }, fallbackCat)
     };
   });
@@ -635,6 +673,7 @@ async function loadCategory(cat, force = false) {
 
     articles = [...map.values()].sort((a, b) => b.published - a.published);
     cache.set(cat, { time: Date.now(), items: articles });
+    try { localStorage.setItem('dh_cache_' + cat, JSON.stringify(articles.map(a => ({...a, published: a.published.toISOString()})))); } catch {}
 
     const okCount = results.filter(x => x.status === 'fulfilled').length;
     $('statusDot').className = 'dot';
@@ -643,6 +682,15 @@ async function loadCategory(cat, force = false) {
     page = 1;
     applyFilters();
   } catch (e) {
+    try {
+      const off = JSON.parse(localStorage.getItem('dh_cache_' + cat) || '[]');
+      if (off.length) {
+        articles = off.map(a => ({ ...a, published: new Date(a.published) }));
+        $('statusDot').className = 'dot error';
+        $('status').textContent = 'Sem conexão — mostrando últimas notícias salvas';
+        page = 1; applyFilters(); return;
+      }
+    } catch {}
     $('statusDot').className = 'dot error';
     $('status').textContent = 'Falha ao atualizar';
     $('feed').innerHTML = `
@@ -708,15 +756,19 @@ function renderFeed() {
     const isSaved = savedMap.has(a.link);
     const url = safeUrl(a.link);
 
+    const img = a.image ? safeUrl(a.image) : '';
+    const isRead = readSet.has(a.link);
     return `
-      <article class="card ${isFeatured ? 'featured' : ''}">
-        ${isFeatured ? `<div class="featureart"><div class="icon">${catIcon}</div><div class="label">Destaque · ${esc(catName)}</div></div>` : ''}
-        <div class="${isFeatured ? 'featurecontent' : ''}">
+      <article class="card ${isFeatured ? 'featured' : ''} ${isRead ? 'read-card' : ''}">
+        ${isFeatured
+          ? (img && img !== '#' ? `<div class="featureart"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : `<div class="featureart"><div class="icon">${catIcon}</div><div class="label">Destaque · ${esc(catName)}</div></div>`)
+          : (img && img !== '#' ? `<img class="cardimg" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : '')}
+        <div class="${isFeatured ? 'featurecontent' : 'cardbody'}">
           <div class="meta">
             <span class="source">${esc(a.source)}</span>
             <span>•</span>
             <span>${esc(timeAgo(a.published))}</span>
-            <span class="category">${esc(catName)}</span>
+            <span class="category">${esc(catName)}</span>${isRead ? '<span class="readtag">✓ Lida</span>' : ''}
           </div>
           <h3><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>
           ${desc ? `<p class="summary">${esc(desc)}</p>` : ''}
@@ -737,6 +789,9 @@ function renderFeed() {
   $('feed').querySelectorAll('[data-save]').forEach(b => {
     b.onclick = () => toggleSave(decodeURIComponent(b.dataset.save));
   });
+  $('feed').querySelectorAll('a[target="_blank"]').forEach(aEl => {
+    aEl.addEventListener('click', () => { const card = aEl.closest('.card'); const btn = card && card.querySelector('[data-save]'); if (btn) { markRead(decodeURIComponent(btn.dataset.save)); card.classList.add('read-card'); } });
+  });
   $('feed').querySelectorAll('[data-share]').forEach(b => {
     b.onclick = () => copyShare(decodeURIComponent(b.dataset.title), decodeURIComponent(b.dataset.share));
   });
@@ -752,7 +807,24 @@ $('savedBtn').onclick = () => {
   renderCats();
   applyFilters();
 };
-$('searchBtn').onclick = () => { page = 1; applyFilters(); };
+$('searchBtn').onclick = async () => {
+  const q = $('search').value.trim();
+  page = 1;
+  if (!q) { applyFilters(); return; }
+  $('statusDot').className = 'dot loading';
+  $('status').textContent = 'Buscando “' + q + '” nas notícias…';
+  showSkeletons();
+  try {
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+    articles = (await fetchFeed(url, category)).sort((a,b) => b.published - a.published);
+    showSaved = false; $('savedBtn').classList.remove('active');
+    $('statusDot').className = 'dot';
+    $('status').textContent = `${articles.length} notícias sobre “${q}”`;
+    $('feedTitle').textContent = 'Busca: ' + q;
+    applyFilters(); $('feedTitle').textContent = 'Busca: ' + q;
+  } catch { $('statusDot').className = 'dot error'; $('status').textContent = 'Falha na busca'; applyFilters(); }
+};
+$('search').addEventListener('keydown', e => { if (e.key === 'Enter') $('searchBtn').click(); });
 $('search').addEventListener('input', () => { page = 1; applyFilters(); });
 $('clearSearch').onclick = () => { $('search').value = ''; page = 1; applyFilters(); };
 $('sortSelect').onchange = e => { sortBy = e.target.value; applyFilters(); };
