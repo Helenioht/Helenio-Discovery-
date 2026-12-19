@@ -1,50 +1,797 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#080d18">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
 <title>Discovery do Helenio — Notícias</title>
 <style>
-:root{--bg:#080d18;--panel:#101827;--panel2:#151f30;--text:#edf3fc;--muted:#9aa9bd;--line:#263449;--blue:#4b8cff;--blue2:#2563eb;--chip:#17243a;--green:#31c48d;--shadow:0 12px 35px #0003}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}body.light{--bg:#f3f6fb;--panel:#fff;--panel2:#f7f9fd;--text:#152033;--muted:#64748b;--line:#dce4ef;--chip:#eaf0fa;--shadow:0 12px 35px #23334d12}
-button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.topin{max-width:1050px;margin:auto;padding:13px 18px}.brandrow{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#2674f5,#7b61df,#f0a84c);display:grid;place-items:center;color:white;font-size:22px;font-weight:900;box-shadow:0 5px 18px #326fe955}.brand{font-size:18px;font-weight:850;letter-spacing:-.5px}.tagline{font-size:11px;color:var(--muted);margin-top:2px}.actions{margin-left:auto;display:flex;gap:7px}.iconbtn{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:16px}.searchrow{display:flex;gap:8px;margin-top:13px}.search{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 15px;border-radius:14px;outline:none}.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4b8cff22}.primary{background:var(--blue2);color:white;border:0;padding:0 16px;border-radius:13px;font-weight:700}.chips{display:flex;gap:8px;overflow:auto;padding:12px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;background:var(--chip);color:var(--muted);border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700}.chip.active{background:var(--blue2);border-color:var(--blue2);color:white}.wrap{max-width:1050px;margin:22px auto;padding:0 18px 60px}.hero{background:linear-gradient(115deg,#16376a,#302c66 60%,#593f55);border-radius:22px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:var(--shadow);margin-bottom:18px;color:#fff}.hero h1{font-size:clamp(21px,4vw,30px);margin:0 0 7px;letter-spacing:-.8px}.hero p{margin:0;color:#d3def4;font-size:13px;line-height:1.5}.heroRight{text-align:right;min-width:135px}.date{font-size:12px;color:#d3def4}.refresh{margin-top:12px;border:1px solid #ffffff55;background:#ffffff18;color:white;padding:9px 13px;border-radius:11px;font-size:12px;font-weight:700}.statusbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:20px 0 12px;gap:12px}.sectionhead h2{margin:0;font-size:19px;letter-spacing:-.4px}.sectionhead small{color:var(--muted)}.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;display:flex;flex-direction:column;min-height:210px;box-shadow:var(--shadow);transition:.2s}.card:hover{transform:translateY(-2px);border-color:#4b8cff77}.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-bottom:10px}.source{color:#80adff;font-weight:800}.category{background:var(--chip);padding:4px 8px;border-radius:999px}.card h3{font-size:16px;line-height:1.38;margin:0 0 9px;letter-spacing:-.2px}.summary{font-size:13px;line-height:1.58;color:var(--muted);margin:0 0 14px}.cardfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}.read{color:#80adff;text-decoration:none;font-size:12px;font-weight:800}.save{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:7px 10px;font-size:12px}.save.saved{color:#f5bd4f;border-color:#b98a35}.featured{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;min-height:225px;padding:0;overflow:hidden}.featureart{background:linear-gradient(135deg,#14386c,#263b67,#754c64);display:flex;align-items:center;justify-content:center;font-size:64px;min-height:200px}.featurecontent{padding:20px;display:flex;flex-direction:column}.featurecontent h3{font-size:20px}.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:18px}.loader{grid-column:1/-1;padding:32px;text-align:center;color:var(--muted)}.spinner{display:inline-block;width:17px;height:17px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}@keyframes spin{to{transform:rotate(360deg)}}.more{display:block;margin:22px auto 0;padding:12px 20px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;font-weight:700}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:35px;line-height:1.6}.notice{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--muted);font-size:12px;line-height:1.55;margin-bottom:16px}.notice b{color:var(--text)}.hidden{display:none!important}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,100px);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:13px;z-index:30;transition:.25s;box-shadow:var(--shadow)}.toast.show{transform:translate(-50%,0)}.tabs{display:flex;gap:8px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700}.tab.active{background:var(--chip);color:var(--text);border-color:var(--blue)}
-@media(max-width:680px){.topin{padding:11px 13px}.wrap{padding:0 13px 45px;margin-top:15px}.brand{font-size:16px}.tagline{display:none}.feed{grid-template-columns:1fr}.featured{grid-column:auto;display:flex;flex-direction:column}.featureart{width:100%;min-height:115px;font-size:42px}.featurecontent{padding:16px}.hero{padding:18px}.heroRight{min-width:100px}.heroRight .date{max-width:110px}.actions{gap:5px}.iconbtn{width:35px;height:35px}.sectionhead{align-items:center}.sectionhead h2{font-size:17px}}
-</style></head>
+:root {
+  --bg: #080d18;
+  --panel: #101827;
+  --panel2: #151f30;
+  --text: #edf3fc;
+  --muted: #9aa9bd;
+  --line: #263449;
+  --blue: #4b8cff;
+  --blue2: #2563eb;
+  --chip: #17243a;
+  --green: #31c48d;
+  --gold: #f5bd4f;
+  --red: #f87171;
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+body.light {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --panel2: #f7f9fd;
+  --text: #152033;
+  --muted: #64748b;
+  --line: #dce4ef;
+  --chip: #eaf0fa;
+  --shadow: 0 10px 30px rgba(35, 51, 77, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  transition: background .25s, color .25s;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.topin { max-width: 1080px; margin: auto; padding: 13px 18px; }
+.brandrow { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: linear-gradient(135deg, #2674f5, #7b61df, #f0a84c);
+  display: grid; place-items: center; color: #fff;
+  font-size: 21px; font-weight: 900;
+  box-shadow: 0 5px 18px rgba(50, 111, 233, 0.35);
+  flex-shrink: 0;
+}
+.brand { font-size: 18px; font-weight: 800; letter-spacing: -.4px; }
+.tagline { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.actions { margin-left: auto; display: flex; gap: 8px; }
+.iconbtn {
+  position: relative;
+  min-width: 38px; height: 38px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); color: var(--text);
+  font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: border-color .2s, background .2s;
+}
+.iconbtn:hover { border-color: var(--blue); }
+.iconbtn.active { border-color: var(--gold); color: var(--gold); }
+.badge-count {
+  font-size: 11px; font-weight: 800;
+  background: var(--gold); color: #111;
+  padding: 1px 6px; border-radius: 999px;
+}
+
+.searchrow { display: flex; gap: 8px; margin-top: 12px; position: relative; }
+.searchwrap { flex: 1; position: relative; display: flex; align-items: center; }
+.search {
+  width: 100%; background: var(--panel); border: 1px solid var(--line);
+  color: var(--text); padding: 11px 38px 11px 14px; border-radius: 13px; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(75, 140, 255, 0.16); }
+.clearbtn {
+  position: absolute; right: 10px; border: 0; background: transparent;
+  color: var(--muted); font-size: 16px; padding: 4px;
+}
+.primary {
+  background: var(--blue2); color: #fff; border: 0;
+  padding: 0 18px; border-radius: 13px; font-weight: 700;
+  transition: opacity .2s;
+}
+.primary:hover { opacity: .92; }
+
+.chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  white-space: nowrap; background: var(--chip); color: var(--muted);
+  border: 1px solid var(--line); padding: 7px 13px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; transition: .18s;
+}
+.chip:hover { color: var(--text); border-color: var(--blue); }
+.chip.active { background: var(--blue2); border-color: var(--blue2); color: #fff; }
+
+.wrap { max-width: 1080px; margin: 20px auto; padding: 0 18px 60px; }
+.hero {
+  background: linear-gradient(115deg, #16376a, #302c66 60%, #593f55);
+  border-radius: 22px; padding: 22px 24px;
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+  box-shadow: var(--shadow); margin-bottom: 18px; color: #fff;
+}
+.hero h1 { font-size: clamp(20px, 3.6vw, 28px); margin: 0 0 6px; letter-spacing: -.6px; }
+.hero p { margin: 0; color: #d3def4; font-size: 13px; line-height: 1.5; }
+.heroRight { text-align: right; min-width: 150px; }
+.date { font-size: 12px; color: #d3def4; text-transform: capitalize; }
+.refresh {
+  margin-top: 10px; border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12); color: #fff;
+  padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 700;
+  transition: background .2s;
+}
+.refresh:hover { background: rgba(255,255,255,0.22); }
+.refresh:disabled { opacity: .6; cursor: wait; }
+
+.statusbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 16px; color: var(--muted); font-size: 12px;
+}
+.dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; }
+.dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+.dot.error { background: var(--red); }
+@keyframes pulse { 50% { opacity: .4; } }
+
+.sectionhead {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin: 18px 0 12px; gap: 12px; flex-wrap: wrap;
+}
+.sectionhead h2 { margin: 0; font-size: 19px; letter-spacing: -.4px; }
+.sectionhead small { color: var(--muted); }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; }
+.tab {
+  border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+}
+.tab.active { background: var(--chip); color: var(--text); border-color: var(--blue); }
+.select {
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; outline: none;
+}
+
+.feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 17px;
+  padding: 16px; display: flex; flex-direction: column; min-height: 195px;
+  box-shadow: var(--shadow); transition: transform .18s, border-color .18s;
+}
+.card:hover { transform: translateY(-2px); border-color: rgba(75, 140, 255, 0.55); }
+.meta {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  color: var(--muted); font-size: 11px; margin-bottom: 9px;
+}
+.source { color: var(--blue); font-weight: 800; }
+.category { background: var(--chip); padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+.card h3 { font-size: 15.5px; line-height: 1.4; margin: 0 0 8px; letter-spacing: -.15px; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a:hover { color: var(--blue); }
+.summary { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0 0 14px; }
+.cardfoot {
+  margin-top: auto; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.read { color: var(--blue); text-decoration: none; font-size: 12px; font-weight: 800; }
+.read:hover { text-decoration: underline; }
+.foot-actions { display: flex; gap: 6px; }
+.mini-btn {
+  border: 1px solid var(--line); background: var(--panel2); color: var(--muted);
+  border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+  transition: .15s;
+}
+.mini-btn:hover { color: var(--text); border-color: var(--blue); }
+.mini-btn.saved { color: var(--gold); border-color: #b98a35; }
+
+.featured {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr;
+  min-height: 220px; padding: 0; overflow: hidden;
+}
+.featureart {
+  background: linear-gradient(135deg, #14386c, #263b67, #754c64);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; color: rgba(255,255,255,0.92); padding: 20px; text-align: center;
+}
+.featureart .icon { font-size: 52px; }
+.featureart .label { font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; opacity: .85; }
+.featurecontent { padding: 20px; display: flex; flex-direction: column; }
+.featurecontent h3 { font-size: 20px; line-height: 1.32; }
+
+/* Skeleton Loader */
+.skeleton {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 17px;
+  padding: 16px; min-height: 190px; display: flex; flex-direction: column; gap: 12px;
+}
+.sk-line {
+  height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--panel2) 25%, var(--chip) 50%, var(--panel2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.3s infinite;
+}
+.sk-line.w40 { width: 40%; }
+.sk-line.w90 { width: 90%; height: 18px; }
+.sk-line.w75 { width: 75%; height: 18px; }
+.sk-line.w60 { width: 60%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.empty {
+  grid-column: 1 / -1; text-align: center; padding: 46px 20px;
+  color: var(--muted); background: var(--panel);
+  border: 1px dashed var(--line); border-radius: 18px;
+}
+.more {
+  display: block; margin: 22px auto 0; padding: 12px 22px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 12px; font-weight: 700; transition: .18s;
+}
+.more:hover { border-color: var(--blue); }
+.footer {
+  text-align: center; color: var(--muted); font-size: 11px;
+  margin-top: 38px; line-height: 1.65;
+}
+.hidden { display: none !important; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translate(-50%, 100px); background: var(--text); color: var(--bg);
+  padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  z-index: 40; transition: transform .25s; box-shadow: var(--shadow);
+}
+.toast.show { transform: translate(-50%, 0); }
+
+@media (max-width: 700px) {
+  .topin { padding: 11px 13px; }
+  .wrap { padding: 0 13px 45px; margin-top: 14px; }
+  .brand { font-size: 16px; }
+  .tagline { display: none; }
+  .feed { grid-template-columns: 1fr; }
+  .featured { grid-column: auto; display: flex; flex-direction: column; }
+  .featureart { min-height: 120px; flex-direction: row; gap: 12px; padding: 14px; }
+  .featureart .icon { font-size: 34px; }
+  .featurecontent { padding: 16px; }
+  .featurecontent h3 { font-size: 17px; }
+  .hero { flex-direction: column; align-items: flex-start; padding: 18px; }
+  .heroRight { text-align: left; width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .refresh { margin-top: 0; }
+}
+</style>
+</head>
 <body>
-<header class="top"><div class="topin">
- <div class="brandrow"><div class="logo">H</div><div><div class="brand">Discovery do Helenio</div><div class="tagline">Seu radar pessoal de notícias</div></div><div class="actions"><button class="iconbtn" id="savedBtn" title="Notícias salvas">☆</button><button class="iconbtn" id="themeBtn" title="Alternar tema">☼</button></div></div>
- <div class="searchrow"><input class="search" id="search" placeholder="Buscar notícias, assuntos ou fontes..."><button class="primary" id="searchBtn">Buscar</button></div>
- <nav class="chips" id="categories"></nav>
-</div></header>
+
+<header class="top">
+  <div class="topin">
+    <div class="brandrow">
+      <div class="logo">H</div>
+      <div>
+        <div class="brand">Discovery do Helenio</div>
+        <div class="tagline">Seu radar pessoal de notícias</div>
+      </div>
+      <div class="actions">
+        <button class="iconbtn" id="savedBtn" title="Notícias salvas" aria-label="Notícias salvas">
+          <span>🔖</span><span class="badge-count hidden" id="savedCount">0</span>
+        </button>
+        <button class="iconbtn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">☀️</button>
+      </div>
+    </div>
+
+    <div class="searchrow">
+      <div class="searchwrap">
+        <input class="search" id="search" placeholder="Buscar notícias, assuntos ou fontes...">
+        <button class="clearbtn hidden" id="clearSearch" title="Limpar busca">×</button>
+      </div>
+      <button class="primary" id="searchBtn">Buscar</button>
+    </div>
+
+    <nav class="chips" id="categories" aria-label="Categorias"></nav>
+  </div>
+</header>
+
 <main class="wrap">
- <section class="hero"><div><h1>Fique por dentro do que importa.</h1><p>Notícias do Brasil, de Minas Gerais e do mundo, reunidas em um só lugar.</p></div><div class="heroRight"><div class="date" id="today"></div><button class="refresh" id="refreshBtn">↻ &nbsp;Atualizar notícias</button></div></section>
- <div class="notice"><b>Como funciona:</b> o Discovery consulta feeds públicos de notícias e reúne manchetes de diferentes fontes. A disponibilidade depende dos serviços externos e da sua conexão. Toque em “Abrir matéria” para ler no portal de origem.</div>
- <div class="statusbar"><span class="dot"></span><span id="status">Pronto para buscar notícias</span><span>•</span><span id="updated">Ainda não atualizado</span></div>
- <div class="sectionhead"><div><h2 id="feedTitle">Em alta agora</h2><small id="count">Preparando seu feed…</small></div><div class="tabs"><button class="tab active" data-period="all">Todas</button><button class="tab" data-period="day">24 horas</button></div></div>
- <section class="feed" id="feed"><div class="loader"><span class="spinner"></span>Carregando notícias…</div></section>
- <button class="more hidden" id="moreBtn">Carregar mais notícias ↓</button>
- <div class="footer">Discovery do Helenio · As matérias pertencem aos seus respectivos veículos.<br>Os títulos e links levam às publicações originais. Atualização automática a cada 15 minutos enquanto a página estiver aberta.</div>
-</main><div class="toast" id="toast"></div>
+  <section class="hero">
+    <div>
+      <h1>Fique por dentro do que importa.</h1>
+      <p>Notícias de Divinópolis, Minas Gerais, Brasil e do mundo reunidas em um só lugar.</p>
+    </div>
+    <div class="heroRight">
+      <div class="date" id="today"></div>
+      <button class="refresh" id="refreshBtn">↻ Atualizar</button>
+    </div>
+  </section>
+
+  <div class="statusbar">
+    <span class="dot" id="statusDot"></span>
+    <span id="status">Pronto para buscar notícias</span>
+    <span>•</span>
+    <span id="updated">Ainda não atualizado</span>
+  </div>
+
+  <div class="sectionhead">
+    <div>
+      <h2 id="feedTitle">Em alta agora</h2>
+      <small id="count">Preparando seu feed…</small>
+    </div>
+    <div class="controls">
+      <select class="select" id="sortSelect" aria-label="Ordenar por">
+        <option value="recent">Mais recentes</option>
+        <option value="source">Por fonte (A-Z)</option>
+      </select>
+      <div class="tabs">
+        <button class="tab active" data-period="all">Todas</button>
+        <button class="tab" data-period="day">24 horas</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="feed" id="feed"></section>
+  <button class="more hidden" id="moreBtn">Carregar mais notícias ↓</button>
+
+  <footer class="footer">
+    Discovery do Helenio · As matérias pertencem aos seus respectivos veículos.<br>
+    Os títulos e links levam às publicações originais. Atualização automática a cada 15 minutos.
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const CATS=[['all','🔥 Em alta'],['local','📍 Divinópolis e região'],['minas','⛰️ Minas Gerais'],['brasil','🇧🇷 Brasil'],['mundo','🌎 Mundo'],['tech','💻 Tecnologia'],['science','🔬 Ciência'],['auto','🚗 Motores e carros'],['mechanics','🔧 Mecânica e DIY'],['agro','🌱 Agro e natureza'],['economy','💹 Economia'],['sports','⚽ Esportes']];
-const QUERIES={local:['Divinópolis notícias','Centro-Oeste de Minas notícias'],minas:['Minas Gerais notícias'],brasil:['Brasil notícias política economia'],mundo:['notícias mundo internacional'],tech:['tecnologia inteligência artificial inovação'],science:['ciência pesquisa descobertas'],auto:['automóveis carros motores indústria automotiva'],mechanics:['mecânica automotiva manutenção faça você mesmo'],agro:['agronegócio agricultura meio ambiente natureza'],economy:['economia Brasil negócios mercado'],sports:['esportes futebol Brasil']};
-const CATWORDS={local:['divinópolis','centro-oeste de minas','itaúna','formiga','nova serrana','pará de minas'],minas:['minas gerais','belo horizonte','uberaba','juiz de fora','montes claros','contagem'],brasil:['brasil','brasileiro','brasília','governo federal'],mundo:['mundo','internacional','estados unidos','china','europa','onu'],tech:['tecnologia','inteligência artificial','software','celular','internet','computação'],science:['ciência','pesquisa','cientista','estudo','universidade','espaço'],auto:['carro','automóvel','motor','veículo','montadora','moto'],mechanics:['mecânica','oficina','manutenção','motor','ferramenta'],agro:['agro','agricultura','fazenda','lavoura','natureza','meio ambiente'],economy:['economia','mercado','inflação','juros','empresa','negócios'],sports:['esporte','futebol','campeonato','time','atleta']};
-let articles=[],filtered=[],category='all',period='all',page=1,showSaved=false,loading=false,seen=new Set(),saved=new Set(JSON.parse(localStorage.getItem('dh_saved')||'[]'));
-const $=id=>document.getElementById(id);
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dateText(d){try{return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(d)}catch{return ''}}
-function categoryFor(a){let t=(a.title+' '+a.description+' '+a.source).toLowerCase();for(const [k,words] of Object.entries(CATWORDS)){if(words.some(w=>t.includes(w)))return k}return 'brasil'}
-function catLabel(k){return (CATS.find(c=>c[0]===k)||CATS[3])[1].replace(/^\S+\s/,'')}
-function renderCats(){ $('categories').innerHTML=CATS.map(([id,label])=>`<button class="chip ${category===id?'active':''}" data-cat="${id}">${label}</button>`).join('');$('categories').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;showSaved=false;page=1;renderCats();applyFilters()}) }
-function feedsFor(cat){let qs=cat==='all'?['Divinópolis notícias','Minas Gerais notícias','Brasil notícias','mundo notícias','tecnologia inteligência artificial','ciência descobertas','automóveis motores','economia Brasil','agricultura meio ambiente']:QUERIES[cat]||QUERIES.brasil;return qs.map(q=>'https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=pt-BR&gl=BR&ceid=BR:pt-419')}
-async function fetchFeed(url){const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url);const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.status!=='ok')throw Error(j.message||'Falha no feed');return (j.items||[]).map(x=>({...x,source:j.feed?.title||sourceFrom(x),published:new Date(x.pubDate),category:categoryFor({title:x.title,description:x.description,source:j.feed?.title||''})}))}
-function sourceFrom(x){try{return new URL(x.link).hostname.replace(/^www\./,'')}catch{return 'Fonte de notícias'}}
-async function refresh(force=false){if(loading)return;loading=true;$('status').textContent='Buscando notícias em várias fontes…';$('feed').innerHTML='<div class="loader"><span class="spinner"></span>Consultando portais e agências…</div>';$('moreBtn').classList.add('hidden');try{let urls=feedsFor(category==='all'?'all':category);let results=await Promise.allSettled(urls.map(fetchFeed));let got=results.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);if(!got.length)throw Error('Não foi possível acessar os feeds agora. Verifique a conexão e tente novamente.');let map=new Map();for(const a of got){let key=(a.title||'').toLowerCase().replace(/[^a-z0-9áéíóúãõç]+/gi,' ').trim();if(key&&!map.has(key))map.set(key,a)}articles=[...map.values()].sort((a,b)=>b.published-a.published);seen=new Set(articles.map(a=>a.title));$('status').textContent=`${articles.length} notícias encontradas · ${results.filter(x=>x.status==='fulfilled').length}/${urls.length} consultas concluídas`;$('updated').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});page=1;applyFilters()}catch(e){$('feed').innerHTML=`<div class="empty"><div style="font-size:34px">📰</div><h3>Não conseguimos carregar as notícias</h3><p>${esc(e.message)}</p><button class="more" onclick="refresh(true)">Tentar novamente</button><p style="font-size:11px">Alguns serviços de RSS podem limitar consultas ou bloquear acessos temporariamente.</p></div>`;$('status').textContent='Falha ao atualizar'}finally{loading=false}}
-function applyFilters(){let q=$('search').value.trim().toLowerCase();filtered=articles.filter(a=>{let t=(a.title+' '+(a.description||'')+' '+a.source).toLowerCase();let matchCat=category==='all'||a.category===category||(CATWORDS[category]||[]).some(w=>t.includes(w));let matchQ=!q||t.includes(q);let matchPeriod=period==='all'||(Date.now()-a.published.getTime()<=86400000);let matchSaved=!showSaved||saved.has(a.link);return matchCat&&matchQ&&matchPeriod&&matchSaved});$('feedTitle').textContent=showSaved?'Notícias salvas':category==='all'?'Em alta agora':catLabel(category);$('count').textContent=`${filtered.length} notícia(s) encontradas`;renderFeed()}
-function renderFeed(){let list=filtered.slice(0,page*12);if(!list.length){$('feed').innerHTML='<div class="empty"><div style="font-size:34px">🔎</div><h3>Nenhuma notícia encontrada</h3><p>Experimente outra busca, categoria ou período.</p></div>';$('moreBtn').classList.add('hidden');return}$('feed').innerHTML=list.map((a,i)=>{let desc=cleanText(a.description||a.content||'');if(desc.length>220)desc=desc.slice(0,217)+'…';let isSaved=saved.has(a.link);let time=isNaN(a.published)?'Data não informada':dateText(a.published);return `<article class="card ${i===0&&page===1?'featured':''}">${i===0&&page===1?'<div class="featureart">🗞️</div>':''}<div class="${i===0&&page===1?'featurecontent':''}"><div class="meta"><span class="source">${esc(a.source||sourceFrom(a))}</span><span>•</span><span>${esc(time)}</span><span class="category">${esc(catLabel(a.category))}</span></div><h3>${esc(a.title)}</h3>${desc?`<p class="summary">${esc(desc)}</p>`:''}<div class="cardfoot"><a class="read" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Abrir matéria ↗</a><button class="save ${isSaved?'saved':''}" data-save="${encodeURIComponent(a.link)}">${isSaved?'★ Salva':'☆ Salvar'}</button></div></div></article>`}).join('');$('feed').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>toggleSave(decodeURIComponent(b.dataset.save)));$('moreBtn').classList.toggle('hidden',list.length>=filtered.length)}
-function cleanText(s){let d=document.createElement('div');d.innerHTML=s;return (d.textContent||d.innerText||'').replace(/\s+/g,' ').trim()}
-function safeUrl(u){try{let x=new URL(u);return ['http:','https:'].includes(x.protocol)?esc(x.href):'#'}catch{return '#'}}
-function toggleSave(link){if(saved.has(link)){saved.delete(link);toast('Notícia removida dos salvos')}else{saved.add(link);toast('Notícia salva')}localStorage.setItem('dh_saved',JSON.stringify([...saved]));if(showSaved)applyFilters();else renderFeed();$('savedBtn').textContent=saved.size?'★':'☆'}
-$('savedBtn').onclick=()=>{showSaved=!showSaved;category='all';renderCats();applyFilters();$('savedBtn').style.color=showSaved?'#f5bd4f':''};$('searchBtn').onclick=()=>{page=1;applyFilters()};$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){page=1;applyFilters()}});$('refreshBtn').onclick=()=>refresh(true);$('moreBtn').onclick=()=>{page++;renderFeed()};document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));applyFilters()});$('themeBtn').onclick=()=>{document.body.classList.toggle('light');document.documentElement.classList.toggle('dark');localStorage.setItem('dh_theme',document.body.classList.contains('light')?'light':'dark');$('themeBtn').textContent=document.body.classList.contains('light')?'☾':'☼'};
-if(localStorage.getItem('dh_theme')==='light'){$('themeBtn').click()}$('today').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());$('savedBtn').textContent=saved.size?'★':'☆';renderCats();refresh();setInterval(()=>{if(!document.hidden)refresh()},15*60*1000);
-</script></body></html>
+const CATS = [
+  ['all', '🔥', 'Em alta'],
+  ['local', '📍', 'Divinópolis e região'],
+  ['minas', '⛰️', 'Minas Gerais'],
+  ['brasil', '🇧🇷', 'Brasil'],
+  ['mundo', '🌍', 'Mundo'],
+  ['tech', '💻', 'Tecnologia'],
+  ['science', '🔬', 'Ciência'],
+  ['auto', '🚗', 'Motores e carros'],
+  ['mechanics', '🔧', 'Mecânica e DIY'],
+  ['agro', '🌱', 'Agro e natureza'],
+  ['economy', '📈', 'Economia'],
+  ['sports', '⚽', 'Esportes']
+];
+
+const QUERIES = {
+  all: ['Divinópolis notícias', 'Minas Gerais notícias', 'Brasil notícias', 'tecnologia inteligência artificial', 'economia Brasil'],
+  local: ['Divinópolis notícias', 'Centro-Oeste de Minas notícias'],
+  minas: ['Minas Gerais notícias', 'Belo Horizonte notícias'],
+  brasil: ['Brasil notícias política'],
+  mundo: ['notícias mundo internacional'],
+  tech: ['tecnologia inteligência artificial inovação'],
+  science: ['ciência pesquisa descobertas'],
+  auto: ['automóveis carros lançamentos indústria automotiva'],
+  mechanics: ['mecânica automotiva manutenção oficina ferramentas'],
+  agro: ['agronegócio agricultura meio ambiente'],
+  economy: ['economia Brasil mercado financeiro'],
+  sports: ['esportes futebol Brasil']
+};
+
+const CATWORDS = {
+  local: ['divinópolis', 'centro-oeste de minas', 'itaúna', 'formiga', 'nova serrana', 'pará de minas'],
+  minas: ['minas gerais', 'belo horizonte', 'uberaba', 'juiz de fora', 'montes claros', 'contagem'],
+  mechanics: ['mecânica', 'oficina', 'manutenção', 'ferramenta', 'reparo', 'faça você mesmo'],
+  auto: ['carro', 'automóvel', 'veículo', 'montadora', 'moto', 'suv', 'sedã'],
+  tech: ['tecnologia', 'inteligência artificial', 'software', 'celular', 'internet', 'computação', 'app'],
+  science: ['ciência', 'pesquisa', 'cientista', 'estudo', 'universidade', 'espaço', 'nasa'],
+  agro: ['agro', 'agricultura', 'fazenda', 'lavoura', 'natureza', 'meio ambiente', 'safra'],
+  economy: ['economia', 'mercado', 'inflação', 'juros', 'selic', 'dólar', 'empresa', 'negócios'],
+  sports: ['esporte', 'futebol', 'campeonato', 'time', 'atleta', 'brasileirão', 'atlético', 'cruzeiro'],
+  mundo: ['mundo', 'internacional', 'estados unidos', 'china', 'europa', 'onu', 'trump', 'guerra'],
+  brasil: ['brasil', 'brasileiro', 'brasília', 'governo federal', 'congresso', 'stf']
+};
+
+const CACHE_TTL = 10 * 60 * 1000; // 10 min
+const cache = new Map();
+
+let articles = [];
+let filtered = [];
+let category = 'all';
+let period = 'all';
+let sortBy = 'recent';
+let page = 1;
+let showSaved = false;
+let loading = false;
+
+// Armazena o objeto completo da notícia salva para funcionar mesmo dias depois
+let savedMap = new Map();
+try {
+  const raw = JSON.parse(localStorage.getItem('dh_saved_v2') || '[]');
+  raw.forEach(item => { if (item && item.link) savedMap.set(item.link, item); });
+} catch {}
+
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function esc(s = '') {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function safeUrl(u) {
+  try {
+    const x = new URL(u);
+    return ['http:', 'https:'].includes(x.protocol) ? x.href : '#';
+  } catch { return '#'; }
+}
+
+function cleanText(html = '') {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return (d.textContent || d.innerText || '').replace(/\s+/g, ' ').trim();
+}
+
+function splitTitleSource(rawTitle = '', fallbackSource = '') {
+  const parts = rawTitle.split(' - ');
+  if (parts.length > 1) {
+    const source = parts.pop().trim();
+    return { title: parts.join(' - ').trim(), source: source || fallbackSource };
+  }
+  return { title: rawTitle.trim(), source: fallbackSource };
+}
+
+function categoryFor(a, fallbackCat) {
+  const t = (a.title + ' ' + (a.description || '') + ' ' + a.source).toLowerCase();
+  for (const [k, words] of Object.entries(CATWORDS)) {
+    if (words.some(w => t.includes(w))) return k;
+  }
+  return fallbackCat && fallbackCat !== 'all' ? fallbackCat : 'brasil';
+}
+
+function getCatMeta(k) {
+  return CATS.find(c => c[0] === k) || CATS[3];
+}
+
+function timeAgo(dateObj) {
+  if (!(dateObj instanceof Date) || isNaN(dateObj)) return 'Data não informada';
+  const diff = Math.floor((Date.now() - dateObj.getTime()) / 1000);
+  if (diff < 60) return 'Agora';
+  if (diff < 3600) return `há ${Math.floor(diff / 60)} min`;
+  if (diff < 86400) return `há ${Math.floor(diff / 3600)} h`;
+  try {
+    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(dateObj);
+  } catch { return ''; }
+}
+
+function showSkeletons() {
+  $('feed').innerHTML = Array.from({ length: 6 }).map(() => `
+    <div class="skeleton">
+      <div class="sk-line w40"></div>
+      <div class="sk-line w90"></div>
+      <div class="sk-line w75"></div>
+      <div class="sk-line w60"></div>
+    </div>
+  `).join('');
+  $('moreBtn').classList.add('hidden');
+}
+
+function renderCats() {
+  $('categories').innerHTML = CATS.map(([id, icon, label]) => `
+    <button class="chip ${category === id && !showSaved ? 'active' : ''}" data-cat="${id}">
+      ${icon} ${label}
+    </button>
+  `).join('');
+
+  $('categories').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      category = b.dataset.cat;
+      showSaved = false;
+      $('savedBtn').classList.remove('active');
+      page = 1;
+      renderCats();
+      loadCategory(category, false);
+    };
+  });
+}
+
+function updateSavedUI() {
+  const count = savedMap.size;
+  $('savedCount').textContent = count;
+  $('savedCount').classList.toggle('hidden', count === 0);
+}
+
+function saveStorage() {
+  localStorage.setItem('dh_saved_v2', JSON.stringify([...savedMap.values()]));
+  updateSavedUI();
+}
+
+function toggleSave(link) {
+  if (savedMap.has(link)) {
+    savedMap.delete(link);
+    toast('Notícia removida dos salvos');
+  } else {
+    const found = articles.find(a => a.link === link) || filtered.find(a => a.link === link);
+    if (found) {
+      savedMap.set(link, {
+        title: found.title,
+        link: found.link,
+        source: found.source,
+        description: found.description,
+        category: found.category,
+        pubDate: found.published instanceof Date && !isNaN(found.published) ? found.published.toISOString() : ''
+      });
+      toast('Notícia salva para ler depois');
+    }
+  }
+  saveStorage();
+  if (showSaved) applyFilters();
+  else renderFeed();
+}
+
+async function copyShare(title, link) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url: link });
+      return;
+    } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(`${title}\n${link}`);
+    toast('Link copiado!');
+  } catch {
+    toast('Não foi possível copiar o link');
+  }
+}
+
+// 1ª tentativa: rss2json
+async function fetchViaRss2Json(rssUrl, fallbackCat) {
+  const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl);
+  const r = await fetch(api, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if (j.status !== 'ok') throw new Error(j.message || 'Falha rss2json');
+  return (j.items || []).map(x => {
+    const { title, source } = splitTitleSource(x.title, x.author || 'Portal');
+    const desc = cleanText(x.description || x.content || '');
+    return {
+      title,
+      link: x.link,
+      source: source.replace(/^www\./, ''),
+      description: desc === title ? '' : desc,
+      published: new Date(x.pubDate),
+      category: categoryFor({ title, description: desc, source }, fallbackCat)
+    };
+  });
+}
+
+// 2ª tentativa (fallback): allorigins + DOMParser XML
+async function fetchViaAllOrigins(rssUrl, fallbackCat) {
+  const api = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rssUrl);
+  const r = await fetch(api, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const text = await r.text();
+  const xml = new DOMParser().parseFromString(text, 'text/xml');
+  const items = [...xml.querySelectorAll('item')];
+  if (!items.length) throw new Error('Sem itens XML');
+  return items.map(el => {
+    const rawTitle = el.querySelector('title')?.textContent || '';
+    const sourceEl = el.querySelector('source')?.textContent || '';
+    const { title, source } = splitTitleSource(rawTitle, sourceEl || 'Portal');
+    const link = el.querySelector('link')?.textContent || '';
+    const pubDate = el.querySelector('pubDate')?.textContent || '';
+    const desc = cleanText(el.querySelector('description')?.textContent || '');
+    return {
+      title,
+      link,
+      source,
+      description: desc === title ? '' : desc,
+      published: new Date(pubDate),
+      category: categoryFor({ title, description: desc, source }, fallbackCat)
+    };
+  });
+}
+
+async function fetchFeed(rssUrl, fallbackCat) {
+  try {
+    return await fetchViaRss2Json(rssUrl, fallbackCat);
+  } catch {
+    return await fetchViaAllOrigins(rssUrl, fallbackCat);
+  }
+}
+
+async function loadCategory(cat, force = false) {
+  if (loading) return;
+  const cached = cache.get(cat);
+  if (!force && cached && Date.now() - cached.time < CACHE_TTL) {
+    articles = cached.items;
+    $('statusDot').className = 'dot';
+    $('status').textContent = `${articles.length} notícias (cache recente)`;
+    applyFilters();
+    return;
+  }
+
+  loading = true;
+  $('refreshBtn').disabled = true;
+  $('statusDot').className = 'dot loading';
+  $('status').textContent = 'Buscando notícias em várias fontes…';
+  showSkeletons();
+
+  try {
+    const qs = QUERIES[cat] || QUERIES.all;
+    const urls = qs.map(q => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`);
+    const results = await Promise.allSettled(urls.map(u => fetchFeed(u, cat)));
+    const got = results.filter(x => x.status === 'fulfilled').flatMap(x => x.value);
+
+    if (!got.length) {
+      throw new Error('Não foi possível acessar os feeds agora. Verifique sua conexão.');
+    }
+
+    const map = new Map();
+    for (const a of got) {
+      const key = (a.title || '').toLowerCase().replace(/[^a-z0-9áéíóúãõç]+/gi, ' ').trim();
+      if (key && !map.has(key)) map.set(key, a);
+    }
+
+    articles = [...map.values()].sort((a, b) => b.published - a.published);
+    cache.set(cat, { time: Date.now(), items: articles });
+
+    const okCount = results.filter(x => x.status === 'fulfilled').length;
+    $('statusDot').className = 'dot';
+    $('status').textContent = `${articles.length} notícias carregadas · ${okCount}/${urls.length} fontes`;
+    $('updated').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    page = 1;
+    applyFilters();
+  } catch (e) {
+    $('statusDot').className = 'dot error';
+    $('status').textContent = 'Falha ao atualizar';
+    $('feed').innerHTML = `
+      <div class="empty">
+        <div style="font-size:34px">📡</div>
+        <h3>Não conseguimos carregar as notícias</h3>
+        <p>${esc(e.message)}</p>
+        <button class="more" onclick="loadCategory('${cat}', true)">Tentar novamente</button>
+      </div>
+    `;
+  } finally {
+    loading = false;
+    $('refreshBtn').disabled = false;
+  }
+}
+
+function applyFilters() {
+  const q = $('search').value.trim().toLowerCase();
+  $('clearSearch').classList.toggle('hidden', !q);
+
+  const sourceList = showSaved
+    ? [...savedMap.values()].map(x => ({ ...x, published: new Date(x.pubDate || 0) }))
+    : articles;
+
+  filtered = sourceList.filter(a => {
+    const t = (a.title + ' ' + (a.description || '') + ' ' + a.source).toLowerCase();
+    const matchQ = !q || t.includes(q);
+    const matchPeriod = showSaved || period === 'all' || (Date.now() - a.published.getTime() <= 86400000);
+    return matchQ && matchPeriod;
+  });
+
+  if (sortBy === 'source') {
+    filtered.sort((a, b) => (a.source || '').localeCompare(b.source || ''));
+  } else {
+    filtered.sort((a, b) => b.published - a.published);
+  }
+
+  const catMeta = getCatMeta(category);
+  $('feedTitle').textContent = showSaved ? 'Notícias salvas' : (category === 'all' ? 'Em alta agora' : catMeta[2]);
+  $('count').textContent = `${filtered.length} notícia(s) encontrada(s)`;
+  renderFeed();
+}
+
+function renderFeed() {
+  const list = filtered.slice(0, page * 12);
+  if (!list.length) {
+    $('feed').innerHTML = `
+      <div class="empty">
+        <div style="font-size:34px">${showSaved ? '🔖' : '🔎'}</div>
+        <h3>${showSaved ? 'Nenhuma notícia salva ainda' : 'Nenhuma notícia encontrada'}</h3>
+        <p>${showSaved ? 'Clique em “Salvar” em qualquer matéria para lê-la depois.' : 'Tente outro termo de busca, categoria ou período.'}</p>
+      </div>
+    `;
+    $('moreBtn').classList.add('hidden');
+    return;
+  }
+
+  $('feed').innerHTML = list.map((a, i) => {
+    const isFeatured = i === 0 && page === 1 && !showSaved;
+    const [, catIcon, catName] = getCatMeta(a.category);
+    let desc = a.description || '';
+    if (desc.length > 200) desc = desc.slice(0, 197) + '…';
+    const isSaved = savedMap.has(a.link);
+    const url = safeUrl(a.link);
+
+    return `
+      <article class="card ${isFeatured ? 'featured' : ''}">
+        ${isFeatured ? `<div class="featureart"><div class="icon">${catIcon}</div><div class="label">Destaque · ${esc(catName)}</div></div>` : ''}
+        <div class="${isFeatured ? 'featurecontent' : ''}">
+          <div class="meta">
+            <span class="source">${esc(a.source)}</span>
+            <span>•</span>
+            <span>${esc(timeAgo(a.published))}</span>
+            <span class="category">${esc(catName)}</span>
+          </div>
+          <h3><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>
+          ${desc ? `<p class="summary">${esc(desc)}</p>` : ''}
+          <div class="cardfoot">
+            <a class="read" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir matéria ↗</a>
+            <div class="foot-actions">
+              <button class="mini-btn" data-share="${encodeURIComponent(a.link)}" data-title="${encodeURIComponent(a.title)}" title="Compartilhar">↗</button>
+              <button class="mini-btn ${isSaved ? 'saved' : ''}" data-save="${encodeURIComponent(a.link)}">
+                ${isSaved ? '★ Salva' : '☆ Salvar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  $('feed').querySelectorAll('[data-save]').forEach(b => {
+    b.onclick = () => toggleSave(decodeURIComponent(b.dataset.save));
+  });
+  $('feed').querySelectorAll('[data-share]').forEach(b => {
+    b.onclick = () => copyShare(decodeURIComponent(b.dataset.title), decodeURIComponent(b.dataset.share));
+  });
+
+  $('moreBtn').classList.toggle('hidden', list.length >= filtered.length);
+}
+
+// Eventos
+$('savedBtn').onclick = () => {
+  showSaved = !showSaved;
+  $('savedBtn').classList.toggle('active', showSaved);
+  page = 1;
+  renderCats();
+  applyFilters();
+};
+$('searchBtn').onclick = () => { page = 1; applyFilters(); };
+$('search').addEventListener('input', () => { page = 1; applyFilters(); });
+$('clearSearch').onclick = () => { $('search').value = ''; page = 1; applyFilters(); };
+$('sortSelect').onchange = e => { sortBy = e.target.value; applyFilters(); };
+$('refreshBtn').onclick = () => loadCategory(category, true);
+$('moreBtn').onclick = () => { page++; renderFeed(); };
+
+document.querySelectorAll('[data-period]').forEach(b => {
+  b.onclick = () => {
+    period = b.dataset.period;
+    document.querySelectorAll('[data-period]').forEach(x => x.classList.toggle('active', x === b));
+    page = 1;
+    applyFilters();
+  };
+});
+
+$('themeBtn').onclick = () => {
+  const isLight = document.body.classList.toggle('light');
+  document.documentElement.classList.toggle('dark', !isLight);
+  localStorage.setItem('dh_theme', isLight ? 'light' : 'dark');
+  $('themeBtn').textContent = isLight ? '🌙' : '☀️';
+};
+
+// Inicialização
+if (localStorage.getItem('dh_theme') === 'light') {
+  document.body.classList.add('light');
+  document.documentElement.classList.remove('dark');
+  $('themeBtn').textContent = '🌙';
+}
+$('today').textContent = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long', day: 'numeric', month: 'long'
+}).format(new Date());
+
+updateSavedUI();
+renderCats();
+loadCategory('all');
+
+setInterval(() => {
+  if (!document.hidden && !showSaved) loadCategory(category, true);
+}, 15 * 60 * 1000);
+</script>
+</body>
+</html>
